@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>nioi.waxing｜RICA熱蠟除毛線上預約</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink-primary: #C88A96;
+      --pink-deep: #A66874;
+      --pink-soft: #F9EEF0;
+      --pink-bg: #FDF8F9;
+      --text-main: #5A4549;
+      --text-sub: #8E767B;
+    }
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: linear-gradient(180deg, #F7E6EA 0%, #FDF8F9 35%, #FFFFFF 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 110px;
+    }
+    .brand-font {
+      font-family: 'Noto Serif TC', serif;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(200, 138, 150, 0.25);
+      box-shadow: 0 8px 24px rgba(166, 104, 116, 0.08);
+    }
+    .selected-card {
+      background: #FFF3F5;
+      border: 1.5px solid var(--pink-primary);
+      box-shadow: 0 4px 12px rgba(200, 138, 150, 0.15);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #D396A2 0%, #B87683 100%);
+      color: white;
+      transition: all 0.2s ease;
+    }
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+    .btn-primary:disabled {
+      background: #E2D5D8;
+      cursor: not-allowed;
+    }
+    .step-active {
+      background-color: var(--pink-primary);
+      color: white;
+    }
+    .step-inactive {
+      background-color: #EFE4E6;
+      color: #9E888C;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-[#F0DCE0] px-4 py-3">
+    <div class="max-w-md mx-auto flex items-center justify-between">
+      <div>
+        <p class="text-[10px] tracking-[0.2em] text-[#B87683] uppercase">RICA WAXING STUDIO</p>
+        <h1 class="brand-font text-xl font-bold text-[#8F535F] tracking-wide">nioi.waxing</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openMyBookings()" class="text-xs px-3 py-1.5 rounded-full bg-[#F9EEF0] text-[#8F535F] border border-[#E8CCD2] font-medium">
+          我的預約
+        </button>
+        <button onclick="toggleAdminModal()" class="text-xs px-2.5 py-1.5 rounded-full bg-white text-[#9E888C] border border-[#EFE4E6]" title="工作室管理">
+          ⚙️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-md mx-auto px-4 pt-4 space-y-4">
+
+    <!-- 步驟進度條 -->
+    <div class="flex items-center justify-between px-4 py-2">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="goToStep(1)">
+        <span id="step-badge-1" class="w-6 h-6 rounded-full text-xs flex items-center justify-center font-bold step-active">1</span>
+        <span id="step-text-1" class="text-xs font-bold text-[#8F535F]">選服務</span>
+      </div>
+      <div class="h-[1px] flex-1 bg-[#E8CCD2] mx-2"></div>
+      <div class="flex items-center gap-2 cursor-pointer" onclick="goToStep(2)">
+        <span id="step-badge-2" class="w-6 h-6 rounded-full text-xs flex items-center justify-center font-bold step-inactive">2</span>
+        <span id="step-text-2" class="text-xs font-medium text-[#9E888C]">選時間</span>
+      </div>
+      <div class="h-[1px] flex-1 bg-[#E8CCD2] mx-2"></div>
+      <div class="flex items-center gap-2">
+        <span id="step-badge-3" class="w-6 h-6 rounded-full text-xs flex items-center justify-center font-bold step-inactive">3</span>
+        <span id="step-text-3" class="text-xs font-medium text-[#9E888C]">填資料</span>
+      </div>
+    </div>
+
+    <!-- 地點與注意事項卡片 -->
+    <div class="glass-card rounded-2xl p-3.5 space-y-2.5 text-xs">
+      <div class="flex items-start gap-2 text-[#6E565B]">
+        <span class="text-sm">📍</span>
+        <span>捷運東門站步行 2 分鐘｜<strong>完整地址將於預約完成後提供</strong></span>
+      </div>
+      <div class="border-t border-[#F3E4E7] pt-2.5 flex items-center justify-between cursor-pointer" onclick="toggleNotice()">
+        <span class="font-medium text-[#8F535F]">📋 預約注意事項與工作室環境（請務必詳閱）</span>
+        <span id="notice-arrow" class="text-[#B87683] font-bold">展開 ▾</span>
+      </div>
+      <div id="notice-content" class="hidden pt-2 border-t border-dashed border-[#E8CCD2] text-[#6E565B] space-y-1.5 leading-relaxed">
+        <p>• <strong>女性專屬全預約制</strong>，一人一室獨立空間，請勿攜伴（含男賓、寵物）。</p>
+        <p>• 全程使用義大利 <strong>RICA 產品</strong>、獨立乾濕分離衛浴（備有棉條）、<strong>高溫高壓滅菌鍋</strong>消毒器械。</p>
+        <p>• 除毛前請保留毛髮長度至少 <strong>0.5～1 公分</strong>（約 1～2 週未刮除）。</p>
+        <p>• <strong>專屬優惠</strong>：6週內回除即享優惠價｜來店 5 次贈 $100 折價券。</p>
+        <p>• 官方 LINE 諮詢：<span class="underline text-[#A66874]">@411pyxak</span></p>
+      </div>
+    </div>
+
+    <!-- ==================== STEP 1：選服務 ==================== -->
+    <section id="section-step-1" class="space-y-4">
+      <!-- 身分價格切換 -->
+      <div class="glass-card rounded-2xl p-3.5">
+        <p class="text-xs font-bold text-[#8F535F] mb-2">請先選擇您的預約身分（自動切換對應優惠價）</p>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="setTier('new')" id="tier-new" class="py-2 px-1 rounded-xl text-xs font-bold border transition selected-card text-[#8F535F]">
+            ✨ 新客體驗價
+          </button>
+          <button onclick="setTier('return6w')" id="tier-return6w" class="py-2 px-1 rounded-xl text-xs font-medium border border-[#EFE4E6] bg-white text-[#8E767B] transition">
+            🔄 6週內回除
+          </button>
+          <button onclick="setTier('regular')" id="tier-regular" class="py-2 px-1 rounded-xl text-xs font-medium border border-[#EFE4E6] bg-white text-[#8E767B] transition">
+            💎 舊客原價
+          </button>
+        </div>
+      </div>
+
+      <!-- 單一主項目 -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="brand-font text-base font-bold text-[#8F535F]">1. 選擇熱蠟項目（可複選）</h2>
+          <span id="tier-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-[#F9EEF0] text-[#A66874] font-medium">新客體驗價</span>
+        </div>
+        <div id="main-services-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- 小部位加購 -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <h2 class="brand-font text-base font-bold text-[#8F535F]">2. 小部位加購（選填）</h2>
+        <div id="addon-services-list" class="space-y-2"></div>
+      </div>
+
+      <!-- 術後保養加購 -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div>
+          <h2 class="brand-font text-base font-bold text-[#8F535F]">3. 敷膜保養加購（選填）</h2>
+          <p class="text-[11px] text-[#8E767B] mt-0.5">依個人膚況現場調配（乾燥 / 敏感 / 暗沉 / 痘痘肌）</p>
+        </div>
+        <div id="care-services-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 2：選時間 ==================== -->
+    <section id="section-step-2" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="brand-font text-base font-bold text-[#8F535F]">選擇預約日期</h2>
+          <div class="flex items-center gap-2">
+            <button onclick="changeMonth(-1)" class="w-7 h-7 rounded-full bg-[#F9EEF0] text-[#8F535F] font-bold">‹</button>
+            <span id="calendar-month-label" class="text-sm font-bold text-[#5A4549] min-w-[85px] text-center"></span>
+            <button onclick="changeMonth(1)" class="w-7 h-7 rounded-full bg-[#F9EEF0] text-[#8F535F] font-bold">›</button>
+          </div>
+        </div>
+        <p class="text-[11px] text-[#8E767B]">※ 每月第三週六、日為固定公休日；灰色日期為已滿或未開放。</p>
+
+        <!-- 星期標頭 -->
+        <div class="grid grid-cols-7 text-center text-[11px] font-bold text-[#9E888C] pt-1">
+          <span class="text-[#C88A96]">日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="text-[#C88A96]">六</span>
+        </div>
+        <!-- 日期格子 -->
+        <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 text-center"></div>
+      </div>
+
+      <!-- 時段選擇 -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <h2 class="brand-font text-base font-bold text-[#8F535F]">選擇預約時段</h2>
+        <p id="selected-date-display" class="text-xs text-[#8E767B]">請先點選上方日期</p>
+        <div id="time-slots-grid" class="grid grid-cols-3 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3：填資料 ==================== -->
+    <section id="section-step-3" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <h2 class="brand-font text-base font-bold text-[#8F535F]">確認您的預約明細</h2>
+        <div id="summary-box" class="bg-[#FDF8F9] rounded-xl p-3 text-xs space-y-1.5 border border-[#F0DCE0]"></div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <h2 class="brand-font text-base font-bold text-[#8F535F]">填寫預約人資料</h2>
+        <div class="space-y-2.5 text-xs">
+          <div>
+            <label class="block font-medium mb-1">姓名 / 暱稱 <span class="text-red-400">*</span></label>
+            <input id="input-name" type="text" placeholder="請輸入您的稱呼" class="w-full px-3 py-2.5 rounded-xl border border-[#E8CCD2] bg-white focus:outline-none focus:border-[#C88A96]" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">手機號碼 <span class="text-red-400">*</span></label>
+            <input id="input-phone" type="tel" placeholder="09xx-xxx-xxx（用於預約聯繫）" class="w-full px-3 py-2.5 rounded-xl border border-[#E8CCD2] bg-white focus:outline-none focus:border-[#C88A96]" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">LINE 顯示名稱 <span class="text-red-400">*</span></label>
+            <input id="input-line" type="text" placeholder="方便核對官方 LINE 訊息" class="w-full px-3 py-2.5 rounded-xl border border-[#E8CCD2] bg-white focus:outline-none focus:border-[#C88A96]" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">備註事項（選填）</label>
+            <textarea id="input-note" rows="2" placeholder="例如：孕媽咪週數、特殊膚況、是否有使用酸類或居家除毛儀..." class="w-full px-3 py-2 rounded-xl border border-[#E8CCD2] bg-white focus:outline-none focus:border-[#C88A96]"></textarea>
+          </div>
+        </div>
+
+        <!-- 衛教確認勾選 -->
+        <div class="pt-2 border-t border-[#F3E4E7] space-y-2 text-xs text-[#6E565B]">
+          <label class="flex items-start gap-2 cursor-pointer">
+            <input id="chk-female" type="checkbox" class="mt-0.5 accent-[#C88A96]" />
+            <span>我已知悉本工作室為<strong>女性專屬全預約制</strong>，且不攜伴前往。</span>
+          </label>
+          <label class="flex items-start gap-2 cursor-pointer">
+            <input id="chk-hair" type="checkbox" class="mt-0.5 accent-[#C88A96]" />
+            <span>我確認施作部位毛髮長度至少 <strong>0.5～1 公分</strong>，且近一週內未使用居家光學除毛儀或酸類保養品。</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 4：預約成功 ==================== -->
+    <section id="section-step-4" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-5 text-center space-y-3">
+        <div class="w-12 h-12 rounded-full bg-[#F9EEF0] text-[#B87683] text-2xl flex items-center justify-center mx-auto">✓</div>
+        <h2 class="brand-font text-lg font-bold text-[#8F535F]">預約已成功送出！</h2>
+        <p class="text-xs text-[#6E565B] leading-relaxed">感謝您的預約，請截圖保存以下資訊，並加入官方 LINE（<span class="font-bold text-[#A66874]">@411pyxak</span>）傳送貼圖確認，以便接收行前提醒。</p>
+        
+        <div id="success-receipt" class="text-left bg-[#FDF8F9] border border-[#E8CCD2] rounded-xl p-3.5 text-xs space-y-1.5"></div>
+
+        <div class="bg-[#FFF3F5] border border-[#D396A2] rounded-xl p-3 text-left text-xs space-y-1">
+          <p class="font-bold text-[#8F535F]">📍 工作室完整地址資訊</p>
+          <p class="text-[#5A4549]">臺北市中正區／大安區（捷運東門站 7 號出口步行 2 分鐘，請於管理員處設定您的實際門牌）</p>
+          <p class="text-[11px] text-[#8E767B]">※ 預約時間前 10 分鐘開放進場，請穿著寬鬆透氣衣物。</p>
+        </div>
+
+        <button onclick="resetAndGoHome()" class="w-full py-2.5 rounded-xl border border-[#D396A2] text-[#8F535F] text-xs font-bold">
+          返回首頁
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 底部固定結算操作列 -->
+  <footer id="bottom-bar" class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#F0DCE0] px-4 py-3">
+    <div class="max-w-md mx-auto flex items-center justify-between gap-3">
+      <div>
+        <p class="text-[11px] text-[#8E767B]">預估時長：<span id="total-duration">0</span> 分鐘</p>
+        <p class="text-base font-bold text-[#8F535F]">NT$ <span id="total-price">0</span></p>
+      </div>
+      <div class="flex gap-2">
+        <button id="btn-prev" onclick="prevStep()" class="hidden px-4 py-2.5 rounded-xl border border-[#E8CCD2] text-xs font-bold text-[#8E767B]">
+          上一步
+        </button>
+        <button id="btn-next" onclick="nextStep()" disabled class="btn-primary px-6 py-2.5 rounded-xl text-xs font-bold shadow-sm">
+          下一步：選時間
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 我的預約彈窗 -->
+  <div id="modal-bookings" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 max-h-[80vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[#F0DCE0] pb-2">
+        <h3 class="brand-font font-bold text-[#8F535F]">我的預約紀錄</h3>
+        <button onclick="closeModal('modal-bookings')" class="text-sm text-[#8E767B] px-2">✕</button>
+      </div>
+      <div id="my-bookings-list" class="space-y-2.5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- 老闆管理後台彈窗 -->
+  <div id="modal-admin" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[#F0DCE0] pb-2">
+        <h3 class="brand-font font-bold text-[#8F535F]">⚙️ nioi.waxing 工作室管理</h3>
+        <button onclick="closeModal('modal-admin')" class="text-sm text-[#8E767B] px-2">✕</button>
+      </div>
+      <div class="bg-[#FDF8F9] p-3 rounded-xl text-xs space-y-1.5 border border-[#F0DCE0]">
+        <p class="font-bold text-[#8F535F]">目前排程規則：</p>
+        <p>• 平日（週一～五）：18:30</p>
+        <p>• 假日（週六、日）：11:00、13:00、15:00</p>
+        <p>• 自動公休：每月第 3 週之週六、週日</p>
+      </div>
+      <div>
+        <p class="text-xs font-bold text-[#8F535F] mb-2">所有預約訂單（可手動取消釋出時段）：</p>
+        <div id="admin-bookings-list" class="space-y-2 text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 完整價目表資料（對照圖一新客體驗價 & 圖二原價/6週內回除優惠價）
+    const SERVICES = {
+      main: [
+        { id: 'underarm', name: '腋下', duration: 30, new: 300, return6w: 400, regular: 500 },
+        { id: 'forearm', name: '前臂（含手肘）', duration: 40, new: 500, return6w: 600, regular: 800 },
+        { id: 'fullarm', name: '全手（含手背、手指）', duration: 50, new: 800, return6w: 1000, regular: 1200 },
+        { id: 'lowerleg', name: '小腿（含膝蓋）', duration: 45, new: 700, return6w: 800, regular: 1000 },
+        { id: 'fullleg', name: '全腿（含腳背、腳趾）', duration: 60, new: 1200, return6w: 1400, regular: 1600 },
+        { id: 'abdomen', name: '全腹', duration: 40, new: null, return6w: 800, regular: 1000 },
+        { id: 'bikini', name: '比基尼線（V區3指）', duration: 45, new: 600, return6w: 800, regular: 1000 },
+        { id: 'vio', name: '私密處 VIO 全除', duration: 60, new: 1000, return6w: 1200, regular: 1400 },
+      ],
+      addon: [
+        { id: 'fingers_toes_new', name: '手指+手背 / 腳趾+腳背（擇一）', duration: 15, new: 200, return6w: null, regular: null },
+        { id: 'fingers', name: '手指+手背', duration: 15, new: null, return6w: 250, regular: 350 },
+        { id: 'toes', name: '腳趾+腳背', duration: 15, new: null, return6w: 250, regular: 350 },
+        { id: 'brow_lip_new', name: '眉毛 / 小鬍子（擇一）', duration: 20, new: 350, return6w: null, regular: null },
+        { id: 'brow', name: '眉毛', duration: 20, new: null, return6w: 400, regular: 500 },
+        { id: 'upperlip', name: '小鬍子', duration: 15, new: null, return6w: 400, regular: 500 },
+        { id: 'navel', name: '肚臍', duration: 15, new: 150, return6w: 200, regular: 300 },
+      ],
+      care: [
+        { id: 'mask_underarm', name: '腋下軟糖膜', duration: 15, new: 250, return6w: 250, regular: 250 },
+        { id: 'mask_vio', name: '私密處軟糖膜', duration: 20, new: 400, return6w: 400, regular: 400 },
+      ]
+    };
+
+    let currentTier = 'new'; // 'new' | 'return6w' | 'regular'
+    let selectedIds = new Set();
+    let currentStep = 1;
+    let viewDate = new Date();
+    let selectedDateStr = null;
+    let selectedTimeSlot = null;
+
+    // 從 localStorage 讀取既有預約
+    function getBookings() {
+      return JSON.parse(localStorage.getItem('nioi_bookings') || '[]');
+    }
+    function saveBookings(list) {
+      localStorage.setItem('nioi_bookings', JSON.stringify(list));
+    }
+
+    // 切換客群價格身分
+    function setTier(tier) {
+      currentTier = tier;
+      ['new', 'return6w', 'regular'].forEach(t => {
+        const btn = document.getElementById(`tier-${t}`);
+        if (t === tier) {
+          btn.className = 'py-2 px-1 rounded-xl text-xs font-bold border transition selected-card text-[#8F535F]';
+        } else {
+          btn.className = 'py-2 px-1 rounded-xl text-xs font-medium border border-[#EFE4E6] bg-white text-[#8E767B] transition';
+        }
+      });
+      const badgeMap = { new: '新客體驗價', return6w: '6週內回除優惠價', regular: '舊客原價' };
+      document.getElementById('tier-badge').textContent = badgeMap[tier];
+
+      // 清除在當前身分不適用的選項
+      const allItems = [...SERVICES.main, ...SERVICES.addon, ...SERVICES.care];
+      selectedIds.forEach(id => {
+        const item = allItems.find(i => i.id === id);
+        if (!item || item[tier] === null) selectedIds.delete(id);
+      });
+
+      renderServices();
+      updateTotals();
+    }
+
+    // 渲染服務清單
+    function renderServices() {
+      renderGroup('main-services-list', SERVICES.main);
+      renderGroup('addon-services-list', SERVICES.addon);
+      renderGroup('care-services-list', SERVICES.care);
+    }
+
+    function renderGroup(containerId, list) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      list.forEach(item => {
+        const price = item[currentTier];
+        if (price === null) return; // 該客群無此項目則隱藏
+        const isSelected = selectedIds.has(item.id);
+        const card = document.createElement('div');
+        card.onclick = () => toggleService(item.id);
+        card.className = `p-3 rounded-xl cursor-pointer transition flex items-center justify-between ${isSelected ? 'selected-card' : 'bg-white border border-[#F0DCE0]'}`;
+        card.innerHTML = `
+          <div>
+            <p class="text-xs font-bold text-[#5A4549]">${item.name}</p>
+            <p class="text-[11px] text-[#9E888C] mt-0.5">預估 ${item.duration} 分鐘</p>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="text-sm font-bold text-[#8F535F]">NT$${price}</span>
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-xs ${isSelected ? 'bg-[#C88A96] text-white' : 'border border-[#D8BFC4] text-transparent'}">✓</span>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function toggleService(id) {
+      if (selectedIds.has(id)) selectedIds.delete(id);
+      else selectedIds.add(id);
+      renderServices();
+      updateTotals();
+    }
+
+    function getSelectedItems() {
+      const all = [...SERVICES.main, ...SERVICES.addon, ...SERVICES.care];
+      return all.filter(i => selectedIds.has(i.id));
+    }
+
+    function updateTotals() {
+      const items = getSelectedItems();
+      const totalDuration = items.reduce((sum, i) => sum + i.duration, 0);
+      const totalPrice = items.reduce((sum, i) => sum + i[currentTier], 0);
+      document.getElementById('total-duration').textContent = totalDuration;
+      document.getElementById('total-price').textContent = totalPrice;
+
+      const btnNext = document.getElementById('btn-next');
+      if (currentStep === 1) {
+        btnNext.disabled = items.length === 0;
+        btnNext.textContent = '下一步：選時間';
+      } else if (currentStep === 2) {
+        btnNext.disabled = !(selectedDateStr && selectedTimeSlot);
+        btnNext.textContent = '下一步：填資料';
+      } else if (currentStep === 3) {
+        btnNext.disabled = false;
+        btnNext.textContent = '確認送出預約';
+      }
+    }
+
+    // 判斷是否為「每月第三週假日（週六或週日）」
+    function isThirdWeekend(dateObj) {
+      const dayOfWeek = dateObj.getDay(); // 0=日, 6=六
+      if (dayOfWeek !== 0 && dayOfWeek !== 6) return false;
+      const dayOfMonth = dateObj.getDate();
+      // 該月第 1 個該星期幾落在 1~7 日，第 2 個落在 8~14 日，第 3 個落在 15~21 日
+      const occurrence = Math.ceil(dayOfMonth / 7);
+      return occurrence === 3;
+    }
+
+    // 渲染日曆
+    function renderCalendar() {
+      const year = viewDate.getFullYear();
+      const month = viewDate.getMonth();
+      document.getElementById('calendar-month-label').textContent = `${year}年 ${month + 1}月`;
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = '';
+
+      for (let i = 0; i < firstDay; i++) {
+        grid.appendChild(document.createElement('div'));
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const cellDate = new Date(year, month, d);
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isPast = cellDate < today;
+        const isClosed = isThirdWeekend(cellDate);
+        const isSelected = selectedDateStr === dateStr;
+
+        const btn = document.createElement('button');
+        btn.className = 'py-2 rounded-xl text-xs flex flex-col items-center justify-center transition ';
+
+        if (isPast) {
+          btn.className += 'text-[#D3C4C7] cursor-not-allowed';
+          btn.disabled = true;
+          btn.innerHTML = `<span>${d}</span>`;
+        } else if (isClosed) {
+          btn.className += 'bg-[#F5ECEE] text-[#BBA6AA] cursor-not-allowed';
+          btn.disabled = true;
+          btn.innerHTML = `<span>${d}</span><span class="text-[9px]">公休</span>`;
+        } else if (isSelected) {
+          btn.className += 'btn-primary font-bold shadow-xs';
+          btn.innerHTML = `<span>${d}</span><span class="text-[9px]">可約</span>`;
+        } else {
+          btn.className += 'bg-white border border-[#F0DCE0] text-[#5A4549] hover:border-[#C88A96]';
+          btn.innerHTML = `<span>${d}</span><span class="text-[9px] text-[#C88A96]">可約</span>`;
+          btn.onclick = () => selectDate(dateStr, cellDate);
+        }
+        grid.appendChild(btn);
+      }
+    }
+
+    function changeMonth(delta) {
+      viewDate.setMonth(viewDate.getMonth() + delta);
+      renderCalendar();
+    }
+
+    function selectDate(dateStr, cellDate) {
+      selectedDateStr = dateStr;
+      selectedTimeSlot = null;
+      renderCalendar();
+
+      const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
+      const dayOfWeek = cellDate.getDay();
+      const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+      document.getElementById('selected-date-display').textContent = `已選日期：${dateStr}（週${weekNames[dayOfWeek]}）`;
+
+      // 固定時段：平日 18:30｜假日 11:00, 13:00, 15:00
+      const slots = isWeekend ? ['11:00', '13:00', '15:00'] : ['18:30'];
+      const existingBookings = getBookings();
+
+      const slotGrid = document.getElementById('time-slots-grid');
+      slotGrid.innerHTML = '';
+
+      slots.forEach(time => {
+        const isBooked = existingBookings.some(b => b.date === dateStr && b.time === time);
+        const btn = document.createElement('button');
+        if (isBooked) {
+          btn.disabled = true;
+          btn.className = 'py-2.5 rounded-xl text-xs bg-[#F5ECEE] text-[#BBA6AA] cursor-not-allowed';
+          btn.textContent = `${time} 已額滿`;
+        } else {
+          btn.className = 'py-2.5 rounded-xl text-xs font-bold bg-white border border-[#E8CCD2] text-[#8F535F] hover:border-[#C88A96] transition';
+          btn.textContent = time;
+          btn.onclick = () => {
+            selectedTimeSlot = time;
+            Array.from(slotGrid.children).forEach(c => {
+              if (!c.disabled) c.className = 'py-2.5 rounded-xl text-xs font-bold bg-white border border-[#E8CCD2] text-[#8F535F] transition';
+            });
+            btn.className = 'py-2.5 rounded-xl text-xs font-bold btn-primary shadow-xs';
+            updateTotals();
+          };
+        }
+        slotGrid.appendChild(btn);
+      });
+
+      updateTotals();
+    }
+
+    // 步驟切換控制
+    function goToStep(step) {
+      if (step === 2 && getSelectedItems().length === 0) return;
+      if (step === 3 && !(selectedDateStr && selectedTimeSlot)) return;
+
+      currentStep = step;
+      [1, 2, 3, 4].forEach(s => {
+        document.getElementById(`section-step-${s}`).classList.toggle('hidden', s !== step);
+        if (s <= 3) {
+          const badge = document.getElementById(`step-badge-${s}`);
+          const text = document.getElementById(`step-text-${s}`);
+          badge.className = `w-6 h-6 rounded-full text-xs flex items-center justify-center font-bold ${s <= step ? 'step-active' : 'step-inactive'}`;
+          text.className = `text-xs ${s <= step ? 'font-bold text-[#8F535F]' : 'font-medium text-[#9E888C]'}`;
+        }
+      });
+
+      document.getElementById('btn-prev').classList.toggle('hidden', step === 1 || step === 4);
+      document.getElementById('bottom-bar').classList.toggle('hidden', step === 4);
+
+      if (step === 2) renderCalendar();
+      if (step === 3) renderSummary();
+      updateTotals();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function prevStep() {
+      if (currentStep > 1) goToStep(currentStep - 1);
+    }
+
+    function nextStep() {
+      if (currentStep === 1) goToStep(2);
+      else if (currentStep === 2) goToStep(3);
+      else if (currentStep === 3) submitBooking();
+    }
+
+    function renderSummary() {
+      const items = getSelectedItems();
+      const tierNames = { new: '新客體驗價', return6w: '6週內回除優惠價', regular: '舊客原價' };
+      const totalDuration = items.reduce((sum, i) => sum + i.duration, 0);
+      const totalPrice = items.reduce((sum, i) => sum + i[currentTier], 0);
+
+      document.getElementById('summary-box').innerHTML = `
+        <p><strong>預約時段：</strong>${selectedDateStr} ${selectedTimeSlot}</p>
+        <p><strong>適用方案：</strong>${tierNames[currentTier]}</p>
+        <p><strong>服務項目：</strong>${items.map(i => `${i.name} ($${i[currentTier]})`).join('、')}</p>
+        <p><strong>預估時長：</strong>約 ${totalDuration} 分鐘</p>
+        <p class="text-sm font-bold text-[#8F535F] pt-1 border-t border-[#F0DCE0]">總計金額：NT$ ${totalPrice}</p>
+      `;
+    }
+
+    function submitBooking() {
+      const name = document.getElementById('input-name').value.trim();
+      const phone = document.getElementById('input-phone').value.trim();
+      const line = document.getElementById('input-line').value.trim();
+      const note = document.getElementById('input-note').value.trim();
+      const chkFemale = document.getElementById('chk-female').checked;
+      const chkHair = document.getElementById('chk-hair').checked;
+
+      if (!name || !phone || !line) {
+        alert('請填寫完整姓名、手機號碼與 LINE 顯示名稱喔！');
+        return;
+      }
+      if (!chkFemale || !chkHair) {
+        alert('請先勾選確認女性專屬規定與毛髮長度衛教提醒喔！');
+        return;
+      }
+
+      const items = getSelectedItems();
+      const totalPrice = items.reduce((sum, i) => sum + i[currentTier], 0);
+      const booking = {
+        id: 'NIOI-' + Date.now().toString().slice(-5),
+        date: selectedDateStr,
+        time: selectedTimeSlot,
+        name,
+        phone,
+        line,
+        note,
+        services: items.map(i => i.name).join('、'),
+        totalPrice
+      };
+
+      const list = getBookings();
+      list.push(booking);
+      saveBookings(list);
+
+      document.getElementById('success-receipt').innerHTML = `
+        <p><strong>預約編號：</strong>${booking.id}</p>
+        <p><strong>預約時間：</strong>${booking.date} ${booking.time}</p>
+        <p><strong>預約人：</strong>${booking.name}（${booking.phone}）</p>
+        <p><strong>預約項目：</strong>${booking.services}</p>
+        <p><strong>應付金額：</strong>NT$ ${booking.totalPrice}（現場付款）</p>
+      `;
+
+      goToStep(4);
+    }
+
+    function resetAndGoHome() {
+      selectedIds.clear();
+      selectedDateStr = null;
+      selectedTimeSlot = null;
+      renderServices();
+      goToStep(1);
+    }
+
+    function toggleNotice() {
+      const el = document.getElementById('notice-content');
+      const arrow = document.getElementById('notice-arrow');
+      el.classList.toggle('hidden');
+      arrow.textContent = el.classList.contains('hidden') ? '展開 ▾' : '收合 ▴';
+    }
+
+    function openMyBookings() {
+      const list = getBookings();
+      const container = document.getElementById('my-bookings-list');
+      if (list.length === 0) {
+        container.innerHTML = '<p class="text-center text-[#9E888C] py-6">目前尚無預約紀錄</p>';
+      } else {
+        container.innerHTML = list.map(b => `
+          <div class="p-3 rounded-xl bg-[#FDF8F9] border border-[#E8CCD2] space-y-1">
+            <div class="flex justify-between font-bold text-[#8F535F]">
+              <span>${b.date} ${b.time}</span>
+              <span>NT$ ${b.totalPrice}</span>
+            </div>
+            <p>${b.services}</p>
+            <p class="text-[#8E767B]">預約人：${b.name}（${b.id}）</p>
+          </div>
+        `).join('');
+      }
+      document.getElementById('modal-bookings').classList.remove('hidden');
+    }
+
+    function toggleAdminModal() {
+      const list = getBookings();
+      const container = document.getElementById('admin-bookings-list');
+      if (list.length === 0) {
+        container.innerHTML = '<p class="text-center text-[#9E888C] py-4">目前無預約訂單</p>';
+      } else {
+        container.innerHTML = list.map((b, idx) => `
+          <div class="p-3 rounded-xl bg-white border border-[#E8CCD2] space-y-1">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-[#8F535F]">${b.date} ${b.time}｜${b.name}</span>
+              <button onclick="cancelBooking(${idx})" class="text-[11px] px-2 py-0.5 rounded bg-red-50 text-red-500 border border-red-200">取消訂單</button>
+            </div>
+            <p>LINE：${b.line}｜電話：${b.phone}</p>
+            <p>項目：${b.services}（NT$ ${b.totalPrice}）</p>
+            ${b.note ? `<p class="text-[#A66874]">備註：${b.note}</p>` : ''}
+          </div>
+        `).join('');
+      }
+      document.getElementById('modal-admin').classList.remove('hidden');
+    }
+
+    function cancelBooking(index) {
+      if (!confirm('確定要取消這筆預約並重新開放該時段嗎？')) return;
+      const list = getBookings();
+      list.splice(index, 1);
+      saveBookings(list);
+      toggleAdminModal();
+      if (currentStep === 2) renderCalendar();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // 初始化
+    renderServices();
+    updateTotals();
+  </script>
+</body>
+</html>
